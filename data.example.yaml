@@ -1,0 +1,7 @@
+# Copy this file to the dataset root as data.yaml.
+# Each images/ split has a matching labels/ split with YOLO bounding boxes.
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: wheat

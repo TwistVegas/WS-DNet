@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ultralytics"
+version = "8.4.27+wsdnet"
+description = "WS-DNet and YOLO11n for dense wheat spike detection"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = [
+    "numpy>=1.23.0",
+    "matplotlib>=3.3.0",
+    "opencv-python>=4.6.0",
+    "pillow>=7.1.2",
+    "pyyaml>=5.3.1",
+    "requests>=2.23.0",
+    "scipy>=1.4.1",
+    "torch>=2.0",
+    "torch>=2.0,!=2.4.0; sys_platform == 'win32'", # Windows CPU errors w/ 2.4.0 https://github.com/ultralytics/ultralytics/issues/15049
+    "torchvision>=0.15",
+    "psutil>=5.8.0", # system utilization
+    "polars>=0.20.0",
+    "ultralytics-thop>=2.0.18", # FLOPs computation https://github.com/ultralytics/thop
+]
+
+[tool.setuptools.packages.find]
+include = ["ultralytics", "ultralytics.*"]
+
+[tool.setuptools.package-data]
+ultralytics = ["py.typed", "assets/*.jpg", "cfg/default.yaml", "cfg/models/11/*.yaml"]

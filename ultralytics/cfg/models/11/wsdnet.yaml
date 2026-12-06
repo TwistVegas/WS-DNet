@@ -1,0 +1,57 @@
+# WS-DNet: P2-lite, multi-level DySample and ShiftWiseConv
+# Detect outputs: P2/4, P3/8, P4/16
+# P5 backbone semantic feature is retained.
+# P5 detection output is removed.
+
+nc: 1
+scale: n
+
+scales:
+  # [depth, width, max_channels]
+  n: [0.50, 0.25, 1024]
+
+backbone:
+  # [from, repeats, module, args]
+
+  - [-1, 1, Conv, [64, 3, 2]]                 # 0  P1/2
+  - [-1, 1, Conv, [128, 3, 2]]                # 1  P2/4
+  - [-1, 2, C3k2, [256, False, 0.25]]         # 2  backbone P2
+
+  - [-1, 1, Conv, [256, 3, 2]]                # 3  P3/8
+  - [-1, 2, C3k2, [512, False, 0.25]]         # 4  backbone P3
+
+  - [-1, 1, Conv, [512, 3, 2]]                # 5  P4/16
+  - [-1, 2, C3k2, [512, True]]                # 6  backbone P4
+
+  - [-1, 1, Conv, [1024, 3, 2]]               # 7  P5/32
+  - [-1, 2, C3k2, [1024, True]]               # 8
+  - [-1, 1, SPPF, [1024, 5]]                  # 9
+  - [-1, 2, C2PSA, [1024]]                    # 10 backbone P5 semantic
+
+head:
+  # P5 -> P4 top-down semantic fusion
+  - [-1, 1, DySample, [2]]             # 11 P5 -> P4
+  - [[-1, 6], 1, Concat, [1]]                # 12 cat backbone P4
+  - [-1, 2, C3k2_SW, [512, False]]              # 13 P4 top-down
+
+  # P4 -> P3
+  - [-1, 1, DySample, [2]]             # 14 P4 -> P3
+  - [[-1, 4], 1, Concat, [1]]                # 15 cat backbone P3
+  - [-1, 2, C3k2, [256, False]]              # 16 P3/8
+
+  # PAN bottom-up to form the final P4
+  - [-1, 1, Conv, [256, 3, 2]]               # 17
+  - [[-1, 13], 1, Concat, [1]]               # 18
+  - [-1, 2, C3k2, [512, False]]              # 19 P4/16
+
+  # Lightweight P2 branch with DySample
+  - [16, 1, DySample, [2]]             # 20 P3 -> P2
+  - [[-1, 2], 1, Concat, [1]]                # 21 cat backbone P2
+
+  # P2-Lite fusion
+  - [-1, 1, Conv, [192, 1, 1]]               # 22 channel compression
+  - [-1, 1, DWConv, [192, 3, 1]]             # 23 spatial modeling
+  - [-1, 1, Conv, [192, 1, 1]]               # 24 channel mixing
+
+  # Detect P2, P3 and P4 only.
+  - [[24, 16, 19], 1, DetectP2Lite, [nc]]    # 25
