@@ -4,8 +4,8 @@ Research code for *WS-DNet: A Lightweight Multi-Scale Network for Dense Wheat Sp
 
 | Detector | Total parameters |
 | --- | ---: |
-| WS-DNet | 1,86M |
-| YOLO11n | 2,59M |
+| WS-DNet | 1.86M |
+| YOLO11n | 2.59M |
 
 ## Model design
 
