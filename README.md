@@ -1,6 +1,6 @@
 # WS-DNet
 
-Research code for *WS-DNet: A Lightweight Multi-Scale Network for Dense Wheat Spike Detection in Natural Field Conditions*. This repository includes the Wheat Spike Distribution-aware Network (WS-DNet), its YOLO11n baseline, and the local Ultralytics 8.4.27 detection code used to build, train, and evaluate them. Both detectors predict one class, `wheat`.
+Research code for *WS-DNet: A Lightweight Multi-Scale Network for Dense Wheat Spike Detection in Natural Field Conditions*. This repository includes the Wheat Spike Distribution-aware Network (WS-DNet), its YOLO11n baseline, and the local detection code used to build, train, and evaluate them. Both detectors predict one class, `wheat`.
 
 | Detector | Total parameters |
 | --- | ---: |
@@ -60,7 +60,7 @@ python train.py --model wsdnet  --data path/to/wheat/data.yaml --device 0
 python train.py --model yolo11n --data path/to/wheat/data.yaml --device 0
 ```
 
-The experiment defaults are 300 epochs, 640-pixel input, batch size 8, 8 data-loader workers, seed 0, and automatic optimizer selection. Early stopping is disabled. GPU training enables automatic mixed precision by default. Its first hardware check may fetch a pretrained YOLO11n reference checkpoint. This check does not initialize the experiment model. Use `--no-amp` to train in full precision.
+The experiment defaults are 300 epochs, 640-pixel input, batch size 8, 8 data-loader workers, and automatic optimizer selection. Early stopping is disabled. GPU training enables automatic mixed precision by default. Its first hardware check may fetch a pretrained YOLO11n reference checkpoint. This check does not initialize the experiment model. Use `--no-amp` to train in full precision.
 
 Training writes checkpoints, per-epoch metrics, and the resolved arguments to `runs/wsdnet/` or `runs/yolo11n/`. Use `--project` to change the output root. Repeated runs receive numbered directories.
 
